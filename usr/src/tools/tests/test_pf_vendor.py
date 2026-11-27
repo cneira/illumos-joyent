@@ -72,6 +72,16 @@ class VendorImportTests(unittest.TestCase):
             pf_vendor.import_source(self.source, revision, self.vendor, self.selection)
         self.assertFalse(self.vendor.exists())
 
+    def test_hidden_source_edit_is_rejected_by_blob_hash(self):
+        revision = self.commit()
+        git(self.source, "update-index", "--assume-unchanged", "sys/net/pf.c")
+        (self.source / "sys/net/pf.c").write_bytes(b"hidden edit\n")
+        self.assertEqual(git(self.source, "status", "--porcelain"), "")
+
+        with self.assertRaises(ValueError):
+            pf_vendor.import_source(self.source, revision, self.vendor, self.selection)
+        self.assertFalse(self.vendor.exists())
+
     def test_revision_must_be_checked_out(self):
         old_revision = self.commit()
         self.commit(kernel=b"kernel v2\n")

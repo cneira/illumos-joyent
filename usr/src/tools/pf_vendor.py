@@ -58,16 +58,16 @@ def _source_files(source, revision, selection):
     if _git(source, "status", "--porcelain", "--untracked-files=no", "--", *selection):
         raise ValueError("selected upstream files have local changes")
     records = _git(source, "ls-tree", "-r", "-z", revision, "--", *selection)
-    files = set()
+    files = {}
     for record in records.split(b"\0"):
         if not record:
             continue
         metadata, raw_path = record.split(b"\t", 1)
-        mode, kind, _object = metadata.split(b" ")
+        mode, kind, object_id = metadata.split(b" ")
         path = _safe_path(raw_path.decode("utf-8"))
         if mode not in (b"100644", b"100755") or kind != b"blob":
             raise ValueError("non-regular upstream file: " + path)
-        files.add(path)
+        files[path] = (mode, object_id.decode("ascii"))
     for selected in selection:
         if not any(path == selected or path.startswith(selected + "/") for path in files):
             raise ValueError("upstream selection is missing: " + selected)
@@ -120,15 +120,18 @@ def import_source(source, revision, vendor=DEFAULT_VENDOR, selection=None):
     stage = Path(tempfile.mkdtemp(prefix=".openbsd-pf-stage-", dir=vendor.parent))
     try:
         hashes = {}
-        for name in sorted(files):
+        for name, (mode, object_id) in sorted(files.items()):
             input_path = source / name
             if not input_path.is_file() or input_path.is_symlink():
                 raise ValueError("selected upstream file is missing: " + name)
             data = input_path.read_bytes()
+            git_blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+            if hashlib.sha1(git_blob).hexdigest() != object_id:
+                raise ValueError("selected upstream file differs from Git: " + name)
             output = stage / "src" / name
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(data)
-            output.chmod(input_path.stat().st_mode & 0o777)
+            output.chmod(0o755 if mode == b"100755" else 0o644)
             hashes[name] = hashlib.sha256(data).hexdigest()
         manifest = {"source": SOURCE_URL, "revision": revision, "files": hashes}
         (stage / "UPSTREAM.json").write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n")

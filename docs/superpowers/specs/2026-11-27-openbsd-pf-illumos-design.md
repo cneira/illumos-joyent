@@ -39,8 +39,11 @@ existing global-zone-controlled and per-zone policy ordering, IPv4 and IPv6,
 loopback, VND, and VIONA traffic paths. The OpenBSD `mbuf`/`ifnet` and kernel
 service assumptions require a small compatibility layer over illumos `mblk_t`,
 interfaces, memory allocation, locks, timers, routing, checksums, and packet
-re-injection. PF state and rule ownership must be scoped to the appropriate
-netstack. Provide `/dev/pf`, `pfctl`, logging, SMF integration, and packaging.
+re-injection. OpenBSD 8.0 also holds states, queues, and anchors in global
+objects; per-netstack ownership therefore requires a maintained patch series
+applied outside the pristine vendor tree. A packet hook adapter alone cannot
+provide zone isolation. Provide `/dev/pf`, `pfctl`, logging, SMF integration,
+and packaging.
 Do not let PF and IP Filter filter the same traffic by accident. Preserve IP
 Filter and SmartOS Cloud Firewall until migration is explicit.
 
