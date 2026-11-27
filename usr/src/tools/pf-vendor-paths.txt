@@ -1,0 +1,37 @@
+# OpenBSD PF files imported without local edits. Directory entries expand
+# recursively at the selected Git commit. Review this list on each update.
+sys/net/pf.c
+sys/net/pf_if.c
+sys/net/pf_ioctl.c
+sys/net/pf_lb.c
+sys/net/pf_norm.c
+sys/net/pf_osfp.c
+sys/net/pf_ruleset.c
+sys/net/pf_syncookies.c
+sys/net/pf_table.c
+sys/net/pfvar.h
+sys/net/pfvar_priv.h
+sys/net/if_pflog.c
+sys/net/if_pflog.h
+sys/net/if_pflow.c
+sys/net/if_pflow.h
+sys/net/if_pfsync.c
+sys/net/if_pfsync.h
+sbin/pfctl
+sbin/pflogd
+usr.sbin/authpf
+usr.sbin/ftp-proxy
+share/man/man4/pf.4
+share/man/man5/pf.conf.5
+regress/sbin/pfctl
+regress/sys/net/pf_divert
+regress/sys/net/pf_forward
+regress/sys/net/pf_fragment
+regress/sys/net/pf_opts
+regress/sys/net/pf_policy
+regress/sys/net/pf_print
+regress/sys/net/pf_state
+regress/sys/net/pf_table
+regress/sys/net/pf_trans
+regress/sys/net/pflog
+regress/sys/net/pflow
