@@ -1,0 +1,30 @@
+diff --git a/sys/net/toeplitz.c b/sys/net/toeplitz.c
+--- a/sys/net/toeplitz.c
++++ b/sys/net/toeplitz.c
+@@ -53,5 +53,7 @@
+ 
+ #include <sys/param.h>
+ #include <sys/systm.h>
++#include <sys/debug.h>
++#include <sys/random.h>
+ 
+ #include <netinet/in.h>
+@@ -87,7 +89,9 @@
+ stoeplitz_random_seed(void)
+ {
+ 	stoeplitz_key seed;
++	uint32_t random;
+ 
+-	seed = arc4random() & UINT16_MAX;
++	VERIFY0(random_get_pseudo_bytes((uint8_t *)&random, sizeof (random)));
++	seed = random & UINT16_MAX;
+ 	if (parity(seed) == 0)
+ 		seed ^= 1;
+@@ -201,6 +205,6 @@
+ 	uint16_t skey = htons(stoeplitz_keyseed);
+ 	size_t i;
+ 
+-	KASSERT((klen % 2) == 0);
++	ASSERT((klen % 2) == 0);
+ 
+ 	for (i = 0; i < klen; i += sizeof(skey)) {

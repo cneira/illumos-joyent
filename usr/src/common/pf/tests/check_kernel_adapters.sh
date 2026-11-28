@@ -10,6 +10,7 @@ fi
 proto_include=$1
 cc=${2:-cc}
 kernel=$(cd "$(dirname "$0")/../kernel" && pwd)
+root=$(cd "$(dirname "$0")/../../../../.." && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
@@ -17,6 +18,15 @@ for source in pf_pool pf_malloc; do
     "$cc" -m64 -D_KERNEL -D__amd64 -ffreestanding -fno-builtin \
         -I "$proto_include" -c "$kernel/$source.c" \
         -o "$scratch/$source.o"
+done
+
+python3 "$root/usr/src/tools/pf_stage.py" --output "$scratch/stage"
+for source in crypto/siphash net/toeplitz; do
+    "$cc" -m64 -D_KERNEL -D__amd64 -ffreestanding -fno-builtin \
+        -Werror=implicit-function-declaration -I "$kernel/include" \
+        -I "$scratch/stage/sys" -I "$proto_include" \
+        -c "$scratch/stage/sys/$source.c" \
+        -o "$scratch/$(basename "$source").o"
 done
 
 # The OpenBSD pool calls must not export illumos's native pool names.
@@ -29,4 +39,4 @@ fi
 grep -q 'pf_ob_pool_init$' "$scratch/pool-symbols"
 grep -q 'pf_ob_pool_get$' "$scratch/pool-symbols"
 
-echo "PF kernel memory adapters compile and keep pool symbols private"
+echo "PF kernel memory and hash adapters compile; pool symbols remain private"

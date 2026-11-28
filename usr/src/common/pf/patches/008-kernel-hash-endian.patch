@@ -1,0 +1,22 @@
+diff --git a/sys/crypto/siphash.c b/sys/crypto/siphash.c
+--- a/sys/crypto/siphash.c
++++ b/sys/crypto/siphash.c
+@@ -46,5 +46,6 @@
+ #include <sys/param.h>
+ #include <sys/systm.h>
+ 
++#include <sys/endian.h>
+ #include <crypto/siphash.h>
+ 
+diff --git a/sys/net/toeplitz.h b/sys/net/toeplitz.h
+--- a/sys/net/toeplitz.h
++++ b/sys/net/toeplitz.h
+@@ -84,7 +84,7 @@
+ 	lo = stoeplitz_cache_entry(scache, h16);
+ 	hi = stoeplitz_cache_entry(scache, h16 >> 8);
+ 
+-#if _BYTE_ORDER == _BIG_ENDIAN
++#ifdef _BIG_ENDIAN
+ 	return (hi ^ swap16(lo));
+ #else
+ 	return (swap16(hi) ^ lo);
