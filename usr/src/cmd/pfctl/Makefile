@@ -32,6 +32,7 @@ $(PROG): build.sh $(PF_COMMON)/pf_user_compat.c \
 	@printf '%s\n' '#!/bin/sh' 'exec $(CC) "$$@"' > .pf-cc
 	@chmod +x .pf-cc
 	PF_CC="./.pf-cc" PF_PROTO_INCLUDE="$(PF_PROTO_INCLUDE)" \
+	    PF_IMPLICIT_DECL_FLAG="-_gcc=-Werror=implicit-function-declaration" \
 	    PF_PYTHON="$(PF_PYTHON)" PF_BISON="$(PF_BISON)" \
 	    ./build.sh .pf-build
 	$(CP) .pf-build/pfctl $@

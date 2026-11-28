@@ -43,7 +43,8 @@ includes=(
     -I "$stage/sys"
     -I "$stage/sbin/pfctl"
 )
-flags=(-m64 -Werror=implicit-function-declaration)
+flags=(-m64 -std=gnu99 \
+    "${PF_IMPLICIT_DECL_FLAG:--Werror=implicit-function-declaration}")
 if [[ -n ${PF_OSFP_FILE:-} ]]; then
     flags+=("-DPF_OSFP_FILE=\"$PF_OSFP_FILE\"")
 fi
@@ -59,10 +60,13 @@ for name in pfctl pfctl_parser pf_print_state pfctl_osfp pfctl_radix \
 done
 "$cc" "${flags[@]}" -include "$common/pf_user_compat.h" \
     "${includes[@]}" -c "$output/parse.c" -o "$output/obj/parse.o"
-"$cc" -m64 "${includes[@]}" -c "$stage/sys/kern/subr_tree.c" \
+"$cc" -m64 -std=gnu99 "${includes[@]}" \
+    -c "$stage/sys/kern/subr_tree.c" \
     -o "$output/obj/subr_tree.o"
-"$cc" -m64 "${includes[@]}" -c "$common/pf_user_compat.c" \
+"$cc" -m64 -std=gnu99 "${includes[@]}" \
+    -c "$common/pf_user_compat.c" \
     -o "$output/obj/pf_user_compat.o"
-"$cc" -m64 "$output"/obj/*.o -lm -lsocket -lnsl -lmd -lresolv \
+"$cc" -m64 -std=gnu99 "$output"/obj/*.o \
+    -lm -lsocket -lnsl -lmd -lresolv \
     -o "$output/pfctl"
 echo "built $output/pfctl"
