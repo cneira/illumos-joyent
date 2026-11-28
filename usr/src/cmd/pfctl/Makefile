@@ -14,7 +14,8 @@ PF_PATCHES = $(PF_COMMON)/patches/001-pf-ioctl-encoding.patch \
     $(PF_COMMON)/patches/003-pfctl-parser-illumos-headers.patch \
     $(PF_COMMON)/patches/004-pfctl-native-limits-and-routing.patch \
     $(PF_COMMON)/patches/005-configurable-osfp-path.patch \
-    $(PF_COMMON)/patches/006-kernel-unused-sysctl.patch
+    $(PF_COMMON)/patches/006-kernel-unused-sysctl.patch \
+    $(PF_COMMON)/patches/007-kernel-uvm-physmem.patch
 
 .KEEP_STATE:
 

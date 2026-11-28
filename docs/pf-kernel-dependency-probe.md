@@ -13,7 +13,7 @@ options were set to zero for the first `pf.c` syntax probe.
 | Source | First unavailable kernel contract |
 | --- | --- |
 | `pf.c` | OpenBSD `sys/mbuf.h`, then `sys/percpu.h`, then `net/if_var.h` after bringing in the first two headers |
-| `pf_ioctl.c` | OpenBSD `sys/sysctl.h` (unused include removed by the staging patch), then `sys/specdev.h`; the latter supplies clone-device minor encoding used by PF |
+| `pf_ioctl.c` | OpenBSD `sys/sysctl.h` and `uvm/uvm_extern.h` (unused imports removed by staging patches), then `sys/specdev.h`; the latter supplies clone-device minor encoding used by PF |
 | `pf_if.c`, `pf_table.c`, `pf_norm.c`, `pf_lb.c`, `pf_syncookies.c` | OpenBSD `sys/mbuf.h` before any adapter |
 
 The imported `mbuf.h` and `percpu.h` remain byte-identical to the pinned
@@ -23,7 +23,9 @@ copies of OpenBSD headers. Their corresponding C sources compile on b01 as
 64-bit AMD64 kernel objects against the Joyent proto. The pool symbols are
 prefixed `pf_ob_` to avoid collisions with native illumos pool functions.
 The `crypto/md5.h` and `crypto/sha2.h` adapters use the matching native
-illumos crypto APIs; their compile probe also passed on b01.
+illumos crypto APIs; their compile probe also passed on b01. The
+`sys/specdev.h` adapter defines OpenBSD 8.0's clone-minor shift and bitmap
+size. The PF device adapter must allocate minors using that layout.
 
 The next integration boundary is the interface and packet model. OpenBSD
 `pf_test()` takes an `ifnet` and an `mbuf`; Joyent's IP hooks provide a
@@ -37,5 +39,6 @@ Joyent netstack for zone isolation.
 The existing IP Filter implementation in `usr/src/uts/common/inet/ipf`
 shows the per-netstack registration and IPv4/IPv6, loopback, VND, and VIONA
 hook paths. The SmartOS FreeBSD network-driver porting guide describes
-device `modctl`/`cb_ops`/`dev_ops` registration, but its GLDv3 MAC callbacks
-are for NIC drivers, not this IP-layer packet filter.
+device `modctl`/`cb_ops`/`dev_ops` registration. Its `ifnet` correspondence is
+explicitly unresolved and its GLDv3 MAC callbacks are for NIC drivers, not
+this IP-layer packet filter.
