@@ -26,6 +26,9 @@ The `crypto/md5.h` and `crypto/sha2.h` adapters use the matching native
 illumos crypto APIs; their compile probe also passed on b01. The
 `sys/specdev.h` adapter defines OpenBSD 8.0's clone-minor shift and bitmap
 size. The PF device adapter must allocate minors using that layout.
+The repeatable `usr/src/common/pf/tests/check_kernel_adapters.sh` check
+compiled both memory adapters against the b01 Joyent proto and confirmed
+that the pool object exports only PF-prefixed pool symbols.
 
 The next integration boundary is the interface and packet model. OpenBSD
 `pf_test()` takes an `ifnet` and an `mbuf`; Joyent's IP hooks provide a

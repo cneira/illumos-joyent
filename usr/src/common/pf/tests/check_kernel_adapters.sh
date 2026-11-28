@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Compile the illumos-owned PF memory adapters against a Joyent proto.
+set -euo pipefail
+
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+    echo "usage: $0 proto-include-directory [compiler]" >&2
+    exit 2
+fi
+
+proto_include=$1
+cc=${2:-cc}
+kernel=$(cd "$(dirname "$0")/../kernel" && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+for source in pf_pool pf_malloc; do
+    "$cc" -m64 -D_KERNEL -D__amd64 -ffreestanding -fno-builtin \
+        -I "$proto_include" -c "$kernel/$source.c" \
+        -o "$scratch/$source.o"
+done
+
+# The OpenBSD pool calls must not export illumos's native pool names.
+nm -g "$scratch/pf_pool.o" >"$scratch/pool-symbols"
+if grep -E '[[:space:]]pool_(init|destroy|get|put|sethardlimit|sethiwat)$' \
+    "$scratch/pool-symbols"; then
+    echo "PF pool adapter exports a native illumos pool name" >&2
+    exit 1
+fi
+grep -q 'pf_ob_pool_init$' "$scratch/pool-symbols"
+grep -q 'pf_ob_pool_get$' "$scratch/pool-symbols"
+
+echo "PF kernel memory adapters compile and keep pool symbols private"
