@@ -1,0 +1,73 @@
+diff --git a/sbin/pfctl/pfctl_parser.c b/sbin/pfctl/pfctl_parser.c
+--- a/sbin/pfctl/pfctl_parser.c
++++ b/sbin/pfctl/pfctl_parser.c
+@@ -1500,29 +1500,13 @@
+ unsigned int
+ ifa_nametoindex(const char *ifa_name)
+ {
+-	struct node_host	*p;
+-
+-	for (p = iftab; p; p = p->next) {
+-		if (p->af == AF_LINK && strcmp(p->ifname, ifa_name) == 0)
+-			return (p->ifindex);
+-	}
+-	errno = ENXIO;
+-	return (0);
++	return (if_nametoindex(ifa_name));
+ }
+ 
+ char *
+ ifa_indextoname(unsigned int ifindex, char *ifa_name)
+ {
+-	struct node_host	*p;
+-
+-	for (p = iftab; p; p = p->next) {
+-		if (p->af == AF_LINK && ifindex == p->ifindex) {
+-			strlcpy(ifa_name, p->ifname, IFNAMSIZ);
+-			return (ifa_name);
+-		}
+-	}
+-	errno = ENXIO;
+-	return (NULL);
++	return (if_indextoname(ifindex, ifa_name));
+ }
+ 
+ /* illumos has no OpenBSD SIOCGIFGMEMB interface-group ioctl. */
+@@ -1534,7 +1518,7 @@
+ 	if (iftab == NULL)
+ 		ifa_load();
+ 	for (n = iftab; n; n = n->next) {
+-		if (n->af == AF_LINK && !strncmp(n->ifname, ifa_name, IFNAMSIZ))
++		if (!strncmp(n->ifname, ifa_name, IFNAMSIZ))
+ 			return (n);
+ 	}
+ 	return (NULL);
+diff --git a/sbin/pfctl/parse.y b/sbin/pfctl/parse.y
+--- a/sbin/pfctl/parse.y
++++ b/sbin/pfctl/parse.y
+@@ -2988,13 +2988,18 @@
+ protoval	: STRING			{
+ 			struct protoent	*p;
+ 
+-			p = getprotobyname($1);
+-			if (p == NULL) {
+-				yyerror("unknown protocol %s", $1);
+-				free($1);
+-				YYERROR;
+-			}
+-			$$ = p->p_proto;
++			if (!strcmp($1, "icmp6") ||
++			    !strcmp($1, "ipv6-icmp")) {
++				$$ = IPPROTO_ICMPV6;
++			} else {
++				p = getprotobyname($1);
++				if (p == NULL) {
++					yyerror("unknown protocol %s", $1);
++					free($1);
++					YYERROR;
++				}
++				$$ = p->p_proto;
++			}
+ 			free($1);
+ 		}
+ 		| NUMBER			{

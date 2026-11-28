@@ -17,7 +17,8 @@ PF_PATCHES = $(PF_COMMON)/patches/001-pf-ioctl-encoding.patch \
     $(PF_COMMON)/patches/006-kernel-unused-sysctl.patch \
     $(PF_COMMON)/patches/007-kernel-uvm-physmem.patch \
     $(PF_COMMON)/patches/008-kernel-hash-endian.patch \
-    $(PF_COMMON)/patches/009-kernel-toeplitz-random.patch
+    $(PF_COMMON)/patches/009-kernel-toeplitz-random.patch \
+    $(PF_COMMON)/patches/010-pfctl-illumos-interfaces-and-icmp6.patch
 
 .KEEP_STATE:
 

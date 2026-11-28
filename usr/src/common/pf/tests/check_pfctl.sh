@@ -38,4 +38,10 @@ stage="$scratch/build/stage"
 "$scratch/build/pfctl" -nf "$common/tests/basic.conf"
 "$scratch/build/pfctl" -nf "$common/tests/guide.conf"
 "$scratch/build/pfctl" -nf "$common/tests/guide-advanced.conf"
+regress="$root/usr/src/contrib/openbsd-pf/src/regress/sbin/pfctl"
+for number in 10 12 27; do
+    "$scratch/build/pfctl" -o none -nv -f "$regress/pf$number.in" \
+        > "$scratch/pf$number.out"
+    diff -u "$regress/pf$number.ok" "$scratch/pf$number.out"
+done
 echo "PF userland compatibility checks passed"

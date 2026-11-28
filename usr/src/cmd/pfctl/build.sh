@@ -61,14 +61,14 @@ for name in pfctl pfctl_parser pf_print_state pfctl_osfp pfctl_radix \
     else
         source="$stage/sbin/pfctl/$name.c"
     fi
-    "$cc" "${flags[@]}" "${upstream_flags[@]}" \
+    "$cc" "${flags[@]}" ${upstream_flags[@]+"${upstream_flags[@]}"} \
         -include "$common/pf_user_compat.h" \
         "${includes[@]}" -c "$source" -o "$output/obj/$name.o"
 done
-"$cc" "${flags[@]}" "${upstream_flags[@]}" \
+"$cc" "${flags[@]}" ${upstream_flags[@]+"${upstream_flags[@]}"} \
     -include "$common/pf_user_compat.h" \
     "${includes[@]}" -c "$output/parse.c" -o "$output/obj/parse.o"
-"$cc" -m64 -std=gnu99 "${upstream_flags[@]}" "${includes[@]}" \
+"$cc" -m64 -std=gnu99 ${upstream_flags[@]+"${upstream_flags[@]}"} "${includes[@]}" \
     -c "$stage/sys/kern/subr_tree.c" \
     -o "$output/obj/subr_tree.o"
 "$cc" -m64 -std=gnu99 "${includes[@]}" \
