@@ -3,6 +3,7 @@
 sys/sys/_null.h
 sys/sys/ioccom.h
 sys/sys/mbuf.h
+sys/sys/percpu.h
 sys/sys/queue.h
 sys/sys/refcnt.h
 sys/sys/timeout.h

@@ -7,6 +7,8 @@ PF_COMMON = ../../common/pf
 PF_PROTO_INCLUDE = $(ROOT)/usr/include
 PF_PYTHON = python3
 PF_BISON = bison
+PF_OSFP = ../../contrib/openbsd-pf/src/etc/pf.os
+ROOTPFOS = $(ROOTETC)/pf.os
 PF_PATCHES = $(PF_COMMON)/patches/001-pf-ioctl-encoding.patch \
     $(PF_COMMON)/patches/002-pfctl-socket-and-fingerprint.patch \
     $(PF_COMMON)/patches/003-pfctl-parser-illumos-headers.patch \
@@ -29,7 +31,13 @@ $(PROG): build.sh $(PF_COMMON)/pf_user_compat.c \
 	$(CP) .pf-build/pfctl $@
 	$(POST_PROCESS)
 
-install: all $(ROOTUSRSBINPROG)
+$(ROOTPFOS): $(PF_OSFP)
+	$(RM) $@
+	$(INS) -s -m $(FILEMODE) -f $(@D) $(PF_OSFP)
+
+$(ROOTPFOS) := FILEMODE = 0444
+
+install: all $(ROOTUSRSBINPROG) $(ROOTPFOS)
 
 clean:
 	$(RM) -r .pf-build
