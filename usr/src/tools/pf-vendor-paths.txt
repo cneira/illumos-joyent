@@ -9,8 +9,12 @@ sys/sys/refcnt.h
 sys/sys/timeout.h
 sys/sys/tree.h
 sys/kern/subr_tree.c
+sys/crypto/siphash.c
+sys/crypto/siphash.h
 sys/net/fq_codel.h
 sys/net/hfsc.h
+sys/net/toeplitz.c
+sys/net/toeplitz.h
 sys/net/pf.c
 sys/net/pf_if.c
 sys/net/pf_ioctl.c

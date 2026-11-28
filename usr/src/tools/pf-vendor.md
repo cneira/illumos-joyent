@@ -8,8 +8,9 @@ changes belong outside this directory.
 
 The initial import uses commit `0b99bfba869de6969e553e5ab38fbb88fdd0f317`.
 The original source set was compared byte for byte with OpenBSD 8.0
-`sys.tar.gz` and `src.tar.gz`. The current manifest verifies 707 files,
-including the upstream `mbuf.h` and `percpu.h` contracts used by PF.
+`sys.tar.gz` and `src.tar.gz`. The current manifest verifies 711 files,
+including upstream `mbuf.h`, `percpu.h`, SipHash, and Toeplitz contracts
+used by PF.
 OpenBSD's GitHub mirror has only `master`; it has no 8.0 branch or tag.
 
 To update, fetch an explicit commit from `https://github.com/openbsd/src.git`,
