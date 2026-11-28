@@ -12,7 +12,8 @@ reapply those patches and rerun the same tests.
 vendor manifest and applies the local patch queue to a disposable copy. The
 Joyent command build lists `pfctl` and installs OpenBSD's `pf.os` database.
 The isolated b01 install check passed, and the compatibility check parses
-two rule files. The upstream `mbuf.h` and `percpu.h` contracts are imported;
+three rule files, including table, scrub, NAT, and state syntax. The upstream
+`mbuf.h` and `percpu.h` contracts are imported;
 illumos pool and sized-allocation adapters compile to AMD64 kernel objects
 on b01. A full nightly and image build for this checkpoint is in progress.
 No PF kernel module or `/dev/pf` exists yet.

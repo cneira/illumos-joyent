@@ -1,0 +1,10 @@
+diff --git a/sys/net/pf_ioctl.c b/sys/net/pf_ioctl.c
+--- a/sys/net/pf_ioctl.c
++++ b/sys/net/pf_ioctl.c
+@@ -42,6 +42,5 @@
+ #include <sys/param.h>
+ #include <sys/systm.h>
+-#include <sys/sysctl.h>
+ #include <sys/mbuf.h>
+ #include <sys/filio.h>
+ #include <sys/fcntl.h>

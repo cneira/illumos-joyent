@@ -13,7 +13,7 @@ options were set to zero for the first `pf.c` syntax probe.
 | Source | First unavailable kernel contract |
 | --- | --- |
 | `pf.c` | OpenBSD `sys/mbuf.h`, then `sys/percpu.h`, then `net/if_var.h` after bringing in the first two headers |
-| `pf_ioctl.c` | OpenBSD `sys/sysctl.h` |
+| `pf_ioctl.c` | OpenBSD `sys/sysctl.h` (unused include removed by the staging patch), then `sys/specdev.h`; the latter supplies clone-device minor encoding used by PF |
 | `pf_if.c`, `pf_table.c`, `pf_norm.c`, `pf_lb.c`, `pf_syncookies.c` | OpenBSD `sys/mbuf.h` before any adapter |
 
 The imported `mbuf.h` and `percpu.h` remain byte-identical to the pinned

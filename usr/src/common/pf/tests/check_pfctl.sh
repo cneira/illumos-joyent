@@ -32,4 +32,5 @@ stage="$scratch/build/stage"
 
 "$scratch/build/pfctl" -nf "$common/tests/basic.conf"
 "$scratch/build/pfctl" -nf "$common/tests/guide.conf"
+"$scratch/build/pfctl" -nf "$common/tests/guide-advanced.conf"
 echo "PF userland compatibility checks passed"
