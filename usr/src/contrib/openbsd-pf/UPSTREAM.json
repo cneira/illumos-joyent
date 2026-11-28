@@ -692,6 +692,7 @@
     "sys/net/pfvar_priv.h": "ff1d17a63a3de0c05c80816dd7df7ac44093357bba70fac657a1917afce59472",
     "sys/sys/_null.h": "4814ceea49a3f80f3ec94575bffe878782f512a3882774703b9ae35695f825c6",
     "sys/sys/ioccom.h": "b7608c8d173b2a95c4d9d462eb00442d2fe53846d5385accaa6e99d9cfb7e7bb",
+    "sys/sys/mbuf.h": "dbf0031b4564c8c42b69909103b79844c89c1a2e324092668ed49a97fb629e78",
     "sys/sys/queue.h": "a2abb97bd570e63c6f547174d2557d5d8c640bd669c61efdfd20d707e7a8dd13",
     "sys/sys/refcnt.h": "95bd24d8e6f1a751531036559ca251e7875c9a4bf8c04c1eeb6c5fab5903c072",
     "sys/sys/timeout.h": "5a3c9a28efbf8864a052049077287161858efecb9bcf676292f72a8b82c4964e",

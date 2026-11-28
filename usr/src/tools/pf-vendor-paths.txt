@@ -2,6 +2,7 @@
 # recursively at the selected Git commit. Review this list on each update.
 sys/sys/_null.h
 sys/sys/ioccom.h
+sys/sys/mbuf.h
 sys/sys/queue.h
 sys/sys/refcnt.h
 sys/sys/timeout.h

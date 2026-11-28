@@ -313,6 +313,7 @@ COMMON_SUBDIRS=		\
 	pcidr		\
 	pcieadm		\
 	pcitool		\
+	pfctl		\
 	pfexec		\
 	pfexecd		\
 	pginfo		\
