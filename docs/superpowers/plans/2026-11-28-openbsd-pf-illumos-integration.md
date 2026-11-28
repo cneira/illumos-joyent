@@ -10,9 +10,12 @@ reapply those patches and rerun the same tests.
 
 **Current integration checkpoint:** `usr/src/tools/pf_stage.py` verifies the
 vendor manifest and applies the local patch queue to a disposable copy. The
-manual `usr/src/cmd/pfctl/Makefile` builds `pfctl` on b01. The isolated
-compatibility check passes `pfctl -nf` on two rule files. The command is not
-in the nightly image, and no PF kernel module or `/dev/pf` exists yet.
+Joyent command build lists `pfctl` and installs OpenBSD's `pf.os` database.
+The isolated b01 install check passed, and the compatibility check parses
+two rule files. The upstream `mbuf.h` and `percpu.h` contracts are imported;
+an illumos pool adapter compiles to an AMD64 kernel object on b01. A full
+nightly and image build for this checkpoint is in progress. No PF kernel
+module or `/dev/pf` exists yet.
 
 ## 1. Establish compile contracts
 
