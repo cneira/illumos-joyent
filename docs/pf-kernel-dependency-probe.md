@@ -31,7 +31,8 @@ compiled both memory adapters and staged OpenBSD SipHash and Toeplitz as
 AMD64 kernel objects against the b01 Joyent proto. It confirmed that the
 pool object exports only PF-prefixed pool symbols. The hash staging patches
 map OpenBSD byte-order and random-seed operations to native illumos APIs;
-the upstream files remain unmodified.
+the upstream files remain unmodified. The compiled SipHash object also
+passes the SipHash-2-4 zero-length reference vector.
 
 The next integration boundary is the interface and packet model. OpenBSD
 `pf_test()` takes an `ifnet` and an `mbuf`; Joyent's IP hooks provide a

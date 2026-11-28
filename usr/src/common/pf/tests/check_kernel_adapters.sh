@@ -29,6 +29,11 @@ for source in crypto/siphash net/toeplitz; do
         -o "$scratch/$(basename "$source").o"
 done
 
+"$cc" -m64 -I "$scratch/stage/sys" \
+    "$(dirname "$0")/test_pf_siphash.c" "$scratch/siphash.o" \
+    -o "$scratch/siphash-vector"
+"$scratch/siphash-vector"
+
 # The OpenBSD pool calls must not export illumos's native pool names.
 nm -g "$scratch/pf_pool.o" >"$scratch/pool-symbols"
 if grep -E '[[:space:]]pool_(init|destroy|get|put|sethardlimit|sethiwat)$' \
