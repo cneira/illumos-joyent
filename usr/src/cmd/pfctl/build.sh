@@ -14,6 +14,11 @@ output=$1
 cc=${PF_CC:-cc}
 bison=${PF_BISON:-bison}
 python=${PF_PYTHON:-python3}
+# The Joyent makefile passes a wrapper relative to its working directory.
+# Resolve it before linking from the output directory below.
+if [[ $cc == */* ]]; then
+    cc="$(cd "$(dirname "$cc")" && pwd)/$(basename "$cc")"
+fi
 
 if [[ -e $output ]]; then
     echo "pfctl build output already exists: $output" >&2
