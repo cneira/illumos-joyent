@@ -46,9 +46,44 @@ reviewed adapter before `pf_test()` can be invoked. OpenBSD rules, states,
 tables, and queues are global in this snapshot and must be scoped to each
 Joyent netstack for zone isolation.
 
+## IP hook boundary to implement
+
+Joyent's `hook_pkt_event_t` in `usr/src/uts/common/sys/hook_event.h` carries
+the input and output physical interface IDs, a pointer to the packet
+`mblk_t *`, and the block/header pointers. `net_getifname()`, `net_getmtu()`,
+`net_getlifaddr()`, and `net_getlifflags()` in `sys/neti.h` supply the native
+interface view. The existing IP Filter hooks in `ip_fil_solaris.c` register
+`NH_PHYSICAL_IN`, `NH_PHYSICAL_OUT`, loopback, NIC events, VND L3, and VIONA
+paths for IPv4 and IPv6. They also demonstrate that a hook can replace the
+`mblk_t *` and must update the header/block pointers before returning.
+
+OpenBSD PF uses `if_xname`, `if_pf_kif`, address and group lists, index, MTU,
+and output callbacks on its own `struct ifnet`. The native Joyent structure
+cannot be substituted. A PF-owned interface view should be keyed by
+`phy_if_t` within each netstack and refreshed on NIC/address events. The
+packet bridge must explicitly translate ownership between `mblk_t` and
+OpenBSD `mbuf`, including mutation and reinjection. It must also preserve
+IPv4 length/offset byte order and checksum state; the IP Filter bridge
+adjusts these fields at its hook boundary. This mapping is a design
+requirement, not a compiled or tested PF packet path.
+
+The current `pfctl` patch removes OpenBSD's `SIOCGIFGMEMB` lookup because
+illumos has no matching ioctl. Interface names such as `lo0` resolve through
+native `getifaddrs()` and `if_nametoindex()`, but group names such as
+`egress` cannot yet be resolved or enforced. This is an OpenBSD guide
+compatibility gap to close with the PF-owned per-netstack interface view.
+
 The existing IP Filter implementation in `usr/src/uts/common/inet/ipf`
 shows the per-netstack registration and IPv4/IPv6, loopback, VND, and VIONA
 hook paths. The SmartOS FreeBSD network-driver porting guide describes
 device `modctl`/`cb_ops`/`dev_ops` registration. Its `ifnet` correspondence is
 explicitly unresolved and its GLDv3 MAC callbacks are for NIC drivers, not
 this IP-layer packet filter.
+
+The [Solnix PF feature entry](https://solnix.io/software/item/feature/oracle-pf-firewall)
+points to Oracle Solaris PF as prior art, but Solnix currently lists the
+feature as absent and deferred. Oracle's published Solaris 11.3 material
+identifies its PF base as OpenBSD 5.5; it does not supply an OpenBSD 8.0
+illumos-joyent kernel implementation to reuse here. This port therefore
+keeps the OpenBSD GitHub snapshot and the Joyent compatibility layer as its
+reviewable source boundary.

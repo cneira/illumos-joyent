@@ -53,3 +53,73 @@ The disposable VM was destroyed and its raw and compressed USB copies were
 removed from Saruman. Saruman's installed platform stayed at
 `joyent_20261127T121647Z`. The image artifacts and `pf-saruman-console.log`
 remain in the isolated b01 workspace.
+
+## Update 2026-11-28: PF userland image trial
+
+Joyent commit `5445c5c3f85f2ef633c26e4843e00fb56e8e0669` passed a full
+b01 Nix nightly with empty build error, warning, and style sections. Its
+proto installed `/usr/sbin/pfctl` and `/etc/pf.os`. A trial platform image
+used that passing proto with the previously built SmartOS extra packages;
+it is not the final fully pinned image closure. The trial platform archive
+SHA-256 was `82d504df2fb5516fbefd632a6cfdcd180234ac8f07581371f3aec2f7f7ada23c`.
+Its USB disk SHA-256 was
+`3825c884350d9b2db9d0c2d075e99e90006886f3390858eb2b826addbcaa6c4d`.
+Both gzip tests passed, and b01 and Saruman USB checksums matched before
+writing only the stopped disposable VM's zvol.
+
+The guest booted and reached a root serial login. It reported
+`joyent_20261127T113457Z`; this stamp comes from the reused image builder,
+so the `pfctl` checksum is the useful provenance check. The guest's
+`/usr/sbin/pfctl` SHA-256 matched the passing nightly proto:
+`1d3b2bcf7b86cac107b9837b0c30277022b9bcc1d55c4fa0c235fd0fc23c338c`.
+The `pf.os` fingerprint database was installed.
+
+| OpenBSD guide check in the guest | Result |
+| --- | --- |
+| `/etc/pf.conf` on first boot | absent; created a test rules file in the guest |
+| `pfctl -nf /etc/pf.conf` | exit 0 |
+| Advanced table, scrub, NAT, state syntax with `-nf` | exit 0 |
+| `pfctl -f /etc/pf.conf`, `-sr`, `-ss`, `-si`, `-e`, `-d` | each exit 1: `/dev/pf: No such file or directory` |
+| `/dev/pf` and OpenBSD PF module | absent |
+
+The guest's `network/physical` service entered maintenance during this
+trial. No packet filtering claim follows from syntax parsing; the PF kernel
+engine, device, hooks, and zone isolation are still missing. The VM was
+stopped after the checks, and its disk is retained for follow-up testing.
+
+## Update 2026-11-28: final-source VM test
+
+Joyent commit `5c33d4c9561f7dd659f979d168f57b9a1bf2520a` passed the
+full b01 Nix nightly with empty build error, warning, and style sections.
+The installed `pfctl` is byte-identical to the earlier trial binary, and
+this commit also installs the pinned OpenBSD `pfctl(8)` and `pf.conf(5)`
+manuals. A disposable platform was assembled from that passing proto with
+the previously built SmartOS extra packages. The platform archive SHA-256
+was `36a48bea8103eb627775b769b34b8b63a62e958fad8592be177d6a18c3190993`;
+the USB SHA-256 was
+`a627c3d332a27413c873c287e394e5f82d13fea59d432e339d9c6df946160b63`.
+Both passed `gzip -t`; the transferred USB checksum matched on Saruman.
+
+The pinned image closure was also attempted, but its ABI archive check
+rejected the cached SmartOS extra package pin. The current Joyent proto has
+224 added, 10 removed, and 122 changed files in that staged ABI archive.
+Thus the disposable image is a VM test vehicle, not a passing release image
+closure. The platform stamp `joyent_20261127T113457Z` comes from the reused
+builder; it is not the source revision.
+
+After writing only the stopped disposable VM's disk and booting it, the
+guest's `/usr/sbin/pfctl` SHA-256 matched the passing nightly proto:
+`1d3b2bcf7b86cac107b9837b0c30277022b9bcc1d55c4fa0c235fd0fc23c338c`.
+It had `/etc/pf.os` and both manual files. The OpenBSD guide's basic
+`block all` and stateful `pass out` rules passed `pfctl -nf /etc/pf.conf`.
+An advanced file with a table, scrub, NAT, and state also passed `-nf`.
+The `set skip on lo` and `pass out on egress` syntax passed `-nf`, but group
+resolution and enforcement are not implemented.
+
+`/dev/pf` and a PF kernel module were absent. The guide's `pfctl -f`,
+`-sr`, `-ss`, `-si`, `-e`, and `-d` each exited 1 with
+`pfctl: /dev/pf: No such file or directory`. The guest's
+`network/physical` service again entered maintenance in this VM setup;
+packet behavior was not tested. The disposable VM was stopped and retained
+for the next kernel integration test. No change was made to Saruman's
+installed platform.

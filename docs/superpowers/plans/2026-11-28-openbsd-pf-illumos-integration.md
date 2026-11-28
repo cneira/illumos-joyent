@@ -10,13 +10,21 @@ reapply those patches and rerun the same tests.
 
 **Current integration checkpoint:** `usr/src/tools/pf_stage.py` verifies the
 vendor manifest and applies the local patch queue to a disposable copy. The
-Joyent command build lists `pfctl` and installs OpenBSD's `pf.os` database.
-The isolated b01 install check passed, and the compatibility check parses
-three rule files, including table, scrub, NAT, and state syntax. The upstream
-`mbuf.h` and `percpu.h` contracts are imported;
-illumos pool and sized-allocation adapters compile to AMD64 kernel objects
-on b01. A full nightly and image build for this checkpoint is in progress.
-No PF kernel module or `/dev/pf` exists yet.
+Joyent command build installs OpenBSD's `pfctl`, `pf.os`, and the pinned
+`pfctl(8)` and `pf.conf(5)` manuals. The full b01 nightly for commit
+`5c33d4c9561f7dd659f979d168f57b9a1bf2520a` passed. The disposable
+Saruman VM booted an image assembled from that proto; basic and advanced
+rule syntax passed `-nf`, but guide commands requiring `/dev/pf` failed.
+The upstream `mbuf.h` and `percpu.h` contracts are imported; illumos pool,
+sized-allocation, crypto, and clone-minor adapters compile to AMD64 kernel
+objects on b01. No PF kernel module, IP hook, or `/dev/pf` exists yet.
+
+The final-source image recipe using cached SmartOS extra packages did not
+pass its ABI archive check: the newer Joyent proto has 224 added, 10 removed,
+and 122 changed files in the staged ABI archive. A disposable image assembly
+using those cached packages is a VM test vehicle, not a passing pinned image
+closure. Rebuild the extra package closure against the current proto before
+promoting a release image.
 
 ## 1. Establish compile contracts
 
