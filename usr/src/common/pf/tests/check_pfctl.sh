@@ -16,19 +16,24 @@ trap 'rm -rf "$scratch"' EXIT
 PF_OSFP_FILE="$root/usr/src/contrib/openbsd-pf/src/etc/pf.os" \
     "$root/usr/src/cmd/pfctl/build.sh" "$scratch/build"
 
-"$cc" -m64 -I "$PF_PROTO_INCLUDE" -I "$common" \
+"$cc" -m64 -std=gnu99 -I "$PF_PROTO_INCLUDE" -I "$common" \
     "$common/tests/test_pf_ioccom.c" -o "$scratch/test_pf_ioccom"
 "$scratch/test_pf_ioccom"
 
-"$cc" -m64 -I "$PF_PROTO_INCLUDE" -I "$common" \
-    "$common/tests/test_pf_user_compat.c" "$common/pf_user_compat.c" \
-    -o "$scratch/test_pf_user_compat"
+"$cc" -m64 -std=gnu99 -I "$PF_PROTO_INCLUDE" -I "$common" \
+    -c "$common/tests/test_pf_user_compat.c" \
+    -o "$scratch/test_pf_user_compat.o"
+"$cc" -m64 -std=gnu99 -I "$PF_PROTO_INCLUDE" -I "$common" \
+    -c "$common/pf_user_compat.c" -o "$scratch/pf_user_compat.o"
+"$cc" -m64 -std=gnu99 "$scratch/test_pf_user_compat.o" \
+    "$scratch/pf_user_compat.o" -o "$scratch/test_pf_user_compat"
 "$scratch/test_pf_user_compat"
 
 stage="$scratch/build/stage"
-"$cc" -m64 -include "$common/pf_user_compat.h" \
+"$cc" -m64 -std=gnu99 -include "$common/pf_user_compat.h" \
     -I "$scratch/build/include" -I "$PF_PROTO_INCLUDE" -I "$common" \
-    -I "$stage/sys" -fsyntax-only "$common/tests/test_pf_uapi.c"
+    -I "$stage/sys" -c "$common/tests/test_pf_uapi.c" \
+    -o "$scratch/test_pf_uapi.o"
 
 "$scratch/build/pfctl" -nf "$common/tests/basic.conf"
 "$scratch/build/pfctl" -nf "$common/tests/guide.conf"

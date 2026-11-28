@@ -37,6 +37,9 @@ passes the SipHash-2-4 zero-length reference vector.
 The next integration boundary is the interface and packet model. OpenBSD
 `pf_test()` takes an `ifnet` and an `mbuf`; Joyent's IP hooks provide a
 `hook_pkt_event_t` containing a STREAMS `mblk_t` and physical interface ID.
+Joyent's legacy `struct ifnet` in `net/if.h` lacks OpenBSD's `if_xname`,
+`if_pf_kif`, interface-group list, and tail-queued address list used by
+`pf_if.c`; using that structure directly would miscompile the engine.
 The native `neti.h` API can look up an interface name and MTU. Packet
 ownership, checksums, route-to, and interface groups still require a
 reviewed adapter before `pf_test()` can be invoked. OpenBSD rules, states,
