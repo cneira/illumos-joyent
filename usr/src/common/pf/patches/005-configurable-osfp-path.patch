@@ -1,0 +1,13 @@
+diff --git a/sbin/pfctl/pfctl_parser.h b/sbin/pfctl/pfctl_parser.h
+--- a/sbin/pfctl/pfctl_parser.h
++++ b/sbin/pfctl/pfctl_parser.h
+@@ -34,7 +34,9 @@
+ #ifndef _PFCTL_PARSER_H_
+ #define _PFCTL_PARSER_H_
+ 
++#ifndef PF_OSFP_FILE
+ #define PF_OSFP_FILE		"/etc/pf.os"
++#endif
+ 
+ #define PF_OPT_DISABLE		0x00001
+ #define PF_OPT_ENABLE		0x00002

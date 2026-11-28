@@ -1,0 +1,92 @@
+diff --git a/sbin/pfctl/pf_print_state.c b/sbin/pfctl/pf_print_state.c
+--- a/sbin/pfctl/pf_print_state.c
++++ b/sbin/pfctl/pf_print_state.c
+@@ -136,20 +136,21 @@
+ 	struct sockaddr_in	*sin;
+ 	struct sockaddr_in6	*sin6;
+ 	char			 host[NI_MAXHOST];
++	socklen_t		 addrlen;
+ 
+ 	memset(&ss, 0, sizeof(ss));
+ 	ss.ss_family = af;
+ 	if (ss.ss_family == AF_INET) {
+ 		sin = (struct sockaddr_in *)&ss;
+-		sin->sin_len = sizeof(*sin);
++		addrlen = sizeof (*sin);
+ 		sin->sin_addr = addr->v4;
+ 	} else {
+ 		sin6 = (struct sockaddr_in6 *)&ss;
+-		sin6->sin6_len = sizeof(*sin6);
++		addrlen = sizeof (*sin6);
+ 		sin6->sin6_addr = addr->v6;
+ 	}
+ 
+-	if (getnameinfo((struct sockaddr *)&ss, ss.ss_len, host, sizeof(host),
++	if (getnameinfo((struct sockaddr *)&ss, addrlen, host, sizeof(host),
+ 	    NULL, 0, NI_NOFQDN) != 0)
+ 		printf("?");
+ 	else
+diff --git a/sbin/pfctl/pfctl_osfp.c b/sbin/pfctl/pfctl_osfp.c
+--- a/sbin/pfctl/pfctl_osfp.c
++++ b/sbin/pfctl/pfctl_osfp.c
+@@ -86,8 +86,9 @@
+ pfctl_file_fingerprints(int dev, int opts, const char *fp_filename)
+ {
+ 	FILE *in;
+-	char *line;
+-	size_t len;
++	char *line, *linebuf = NULL;
++	size_t len, linecap = 0;
++	ssize_t nread;
+ 	int i, lineno = 0;
+ 	int window, w_mod, ttl, df, psize, p_mod, mss, mss_mod, wscale,
+ 	    wscale_mod, optcnt, ts0;
+@@ -106,7 +107,9 @@
+ 	if ((opts & PF_OPT_NOACTION) == 0)
+ 		pfctl_clear_fingerprints(dev, opts);
+ 
+-	while ((line = fgetln(in, &len)) != NULL) {
++	while ((nread = getline(&linebuf, &linecap, in)) != -1) {
++		line = linebuf;
++		len = (size_t)nread;
+ 		lineno++;
+ 		free(class);
+ 		free(version);
+@@ -246,6 +249,7 @@
+ 	free(subtype);
+ 	free(desc);
+ 	free(tcpopts);
++	free(linebuf);
+ 
+ 	fclose(in);
+ 
+diff --git a/sbin/pfctl/pfctl_table.c b/sbin/pfctl/pfctl_table.c
+--- a/sbin/pfctl/pfctl_table.c
++++ b/sbin/pfctl/pfctl_table.c
+@@ -478,6 +478,7 @@
+ 	if (dns && ad->pfra_net == hostnet) {
+ 		char host[NI_MAXHOST];
+ 		struct sockaddr_storage ss;
++		socklen_t addrlen;
+ 
+ 		strlcpy(host, "?", sizeof(host));
+ 		bzero(&ss, sizeof(ss));
+@@ -485,15 +486,15 @@
+ 		if (ss.ss_family == AF_INET) {
+ 			struct sockaddr_in *sin = (struct sockaddr_in *)&ss;
+ 
+-			sin->sin_len = sizeof(*sin);
++			addrlen = sizeof (*sin);
+ 			sin->sin_addr = ad->pfra_ip4addr;
+ 		} else {
+ 			struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *)&ss;
+ 
+-			sin6->sin6_len = sizeof(*sin6);
++			addrlen = sizeof (*sin6);
+ 			sin6->sin6_addr = ad->pfra_ip6addr;
+ 		}
+-		if (getnameinfo((struct sockaddr *)&ss, ss.ss_len, host,
++		if (getnameinfo((struct sockaddr *)&ss, addrlen, host,
+ 		    sizeof(host), NULL, 0, NI_NAMEREQD) == 0)
+ 			printf("\t(%s)", host);
+ 	}

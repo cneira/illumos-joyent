@@ -1,0 +1,117 @@
+diff --git a/sbin/pfctl/parse.y b/sbin/pfctl/parse.y
+--- a/sbin/pfctl/parse.y
++++ b/sbin/pfctl/parse.y
+@@ -30,7 +30,6 @@
+ #include <sys/types.h>
+ #include <sys/socket.h>
+ #include <sys/stat.h>
+-#include <sys/sysctl.h>
+ #include <net/if.h>
+ #include <netinet/in.h>
+ #include <netinet/ip.h>
+@@ -408,12 +407,12 @@
+ int		 process_tabledef(char *, struct table_opts *, int);
+ void		 expand_label_str(char *, size_t, const char *, const char *);
+ void		 expand_label_if(const char *, char *, size_t, const char *);
+-void		 expand_label_addr(const char *, char *, size_t, u_int8_t,
++void		 expand_label_addr(const char *, char *, size_t, sa_family_t,
+ 		    struct node_host *);
+ void		 expand_label_port(const char *, char *, size_t,
+ 		    struct node_port *);
+ void		 expand_label_proto(const char *, char *, size_t, u_int8_t);
+-void		 expand_label(char *, size_t, const char *, u_int8_t,
++void		 expand_label(char *, size_t, const char *, sa_family_t,
+ 		    struct node_host *, struct node_port *, struct node_host *,
+ 		    struct node_port *, u_int8_t);
+ int		 expand_divertspec(struct pf_rule *, struct divertspec *);
+@@ -6395,32 +6394,8 @@
+ int
+ lookup_rtable(u_int rtableid)
+ {
+-	size_t			 len;
+-	struct rt_tableinfo	 info;
+-	int			 mib[6];
+-	static u_int		 found[RT_TABLEID_MAX+1];
+-
+-	if (found[rtableid])
+-		return found[rtableid];
+-
+-	mib[0] = CTL_NET;
+-	mib[1] = PF_ROUTE;
+-	mib[2] = 0;
+-	mib[3] = 0;
+-	mib[4] = NET_RT_TABLE;
+-	mib[5] = rtableid;
+-
+-	len = sizeof(info);
+-	if (sysctl(mib, 6, &info, &len, NULL, 0) == -1) {
+-		if (errno == ENOENT) {
+-			/* table nonexistent */
+-			found[rtableid] = 0;
+-			return 0;
+-		}
+-		err(1, "%s", __func__);
+-	}
+-	found[rtableid] = 1;
+-	return 1;
++	/* Each illumos netstack has its own default route table. */
++	return (rtableid == 0);
+ }
+ 
+ int
+diff --git a/sbin/pfctl/pfctl.c b/sbin/pfctl/pfctl.c
+--- a/sbin/pfctl/pfctl.c
++++ b/sbin/pfctl/pfctl.c
+@@ -41,7 +41,6 @@
+ #include <netinet/in.h>
+ #include <net/pfvar.h>
+ #include <arpa/inet.h>
+-#include <sys/sysctl.h>
+ 
+ #include <err.h>
+ #include <errno.h>
+@@ -2240,9 +2239,7 @@
+ void
+ pfctl_init_options(struct pfctl *pf)
+ {
+-	int64_t mem;
+-	int mib[2], mcl;
+-	size_t size;
++	uint64_t mem, clusters;
+ 
+ 	pf->timeout[PFTM_TCP_FIRST_PACKET] = PFTM_TCP_FIRST_PACKET_VAL;
+ 	pf->timeout[PFTM_TCP_OPENING] = PFTM_TCP_OPENING_VAL;
+@@ -2274,13 +2271,15 @@
+ 	 * limit_curr is populated by pfctl_read_limits() after main() opens
+ 	 * /dev/pf.
+ 	 */
+-	mib[0] = CTL_KERN;
+-	mib[1] = KERN_MAXCLUSTERS;
+-	size = sizeof(mcl);
+-	if (sysctl(mib, 2, &mcl, &size, NULL, 0) == -1)
+-		err(1, "sysctl");
++	mem = pf_illumos_physmem_bytes();
++	if (mem == 0)
++		err(1, "physical memory");
++	/* Match OpenBSD's cluster-based default with a 2 KiB cluster. */
++	clusters = mem / 2048;
++	if (clusters > INT_MAX)
++		clusters = INT_MAX;
+ 	pf->limit[PF_LIMIT_FRAGS] = (limit_curr[PF_LIMIT_FRAGS] == 0) ?
+-	    mcl / 4 : limit_curr[PF_LIMIT_FRAGS];
++	    (int)(clusters / 4) : limit_curr[PF_LIMIT_FRAGS];
+ 
+ 	pf->limit[PF_LIMIT_SRC_NODES] = (limit_curr[PF_LIMIT_SRC_NODES] == 0) ?
+ 	    PFSNODE_HIWAT : limit_curr[PF_LIMIT_SRC_NODES];
+@@ -2295,11 +2294,6 @@
+ 	pf->limit[PF_LIMIT_ANCHORS] = (limit_curr[PF_LIMIT_ANCHORS] == 0) ?
+ 	    PF_ANCHOR_HIWAT : limit_curr[PF_LIMIT_ANCHORS];
+ 
+-	mib[0] = CTL_HW;
+-	mib[1] = HW_PHYSMEM64;
+-	size = sizeof(mem);
+-	if (sysctl(mib, 2, &mem, &size, NULL, 0) == -1)
+-		err(1, "sysctl");
+ 	if (mem <= 100*1024*1024)
+ 		pf->limit[PF_LIMIT_TABLE_ENTRIES] = PFR_KENTRY_HIWAT_SMALL;
+ 

@@ -1,0 +1,139 @@
+diff --git a/sbin/pfctl/pfctl_parser.c b/sbin/pfctl/pfctl_parser.c
+--- a/sbin/pfctl/pfctl_parser.c
++++ b/sbin/pfctl/pfctl_parser.c
+@@ -58,6 +58,7 @@
+ 
+ #define SYSLOG_NAMES
+ #include <syslog.h>
++#include "pf_syslog_names.h"
+ 
+ #include "pfctl_parser.h"
+ #include "pfctl.h"
+@@ -71,7 +72,7 @@
+ void		 print_ugid (u_int8_t, id_t, id_t, const char *);
+ void		 print_flags (u_int8_t);
+ void		 print_fromto(struct pf_rule_addr *, pf_osfp_t,
+-		    struct pf_rule_addr *, u_int8_t, u_int8_t, int);
++		    struct pf_rule_addr *, sa_family_t, u_int8_t, int);
+ void		 print_bwspec(const char *index, struct pf_queue_bwspec *);
+ void		 print_scspec(const char *, struct pf_queue_scspec *);
+ int		 ifa_skip_if(const char *filter, struct node_host *p);
+@@ -1465,13 +1466,13 @@
+ 			copy_satopfaddr(&n->addr.v.a.mask, ifa->ifa_netmask);
+ 			if (ifa->ifa_flags & IFF_BROADCAST &&
+ 			    ifa->ifa_broadaddr != NULL &&
+-			    ifa->ifa_broadaddr->sa_len != 0) {
++			    ifa->ifa_broadaddr->sa_family != AF_UNSPEC) {
+ 				ifa->ifa_broadaddr->sa_family =
+ 				    ifa->ifa_addr->sa_family;
+ 				copy_satopfaddr(&n->bcast, ifa->ifa_broadaddr);
+ 			} else if (ifa->ifa_flags & IFF_POINTOPOINT &&
+ 			    ifa->ifa_dstaddr != NULL &&
+-			    ifa->ifa_dstaddr->sa_len != 0) {
++			    ifa->ifa_dstaddr->sa_family != AF_UNSPEC) {
+ 				ifa->ifa_dstaddr->sa_family =
+ 				    ifa->ifa_addr->sa_family;
+ 				copy_satopfaddr(&n->peer, ifa->ifa_dstaddr);
+@@ -1524,79 +1525,27 @@
+ 	return (NULL);
+ }
+ 
++/* illumos has no OpenBSD SIOCGIFGMEMB interface-group ioctl. */
+ struct node_host *
+ ifa_exists(const char *ifa_name)
+ {
+-	struct node_host	*n;
+-	struct ifgroupreq	ifgr;
+-	int			s;
++	struct node_host *n;
+ 
+ 	if (iftab == NULL)
+ 		ifa_load();
+-
+-	/* check whether this is a group */
+-	if ((s = socket(AF_INET, SOCK_DGRAM, 0)) == -1)
+-		err(1, "socket");
+-	bzero(&ifgr, sizeof(ifgr));
+-	strlcpy(ifgr.ifgr_name, ifa_name, sizeof(ifgr.ifgr_name));
+-	if (ioctl(s, SIOCGIFGMEMB, (caddr_t)&ifgr) == 0) {
+-		/* fake a node_host */
+-		if ((n = calloc(1, sizeof(*n))) == NULL)
+-			err(1, "calloc");
+-		if ((n->ifname = strdup(ifa_name)) == NULL)
+-			err(1, "strdup");
+-		close(s);
+-		return (n);
+-	}
+-	close(s);
+-
+ 	for (n = iftab; n; n = n->next) {
+ 		if (n->af == AF_LINK && !strncmp(n->ifname, ifa_name, IFNAMSIZ))
+ 			return (n);
+ 	}
+-
+ 	return (NULL);
+ }
+ 
+ struct node_host *
+ ifa_grouplookup(const char *ifa_name, int flags)
+ {
+-	struct ifg_req		*ifg;
+-	struct ifgroupreq	 ifgr;
+-	int			 s, len;
+-	struct node_host	*n, *h = NULL;
+-
+-	if ((s = socket(AF_INET, SOCK_DGRAM, 0)) == -1)
+-		err(1, "socket");
+-	bzero(&ifgr, sizeof(ifgr));
+-	strlcpy(ifgr.ifgr_name, ifa_name, sizeof(ifgr.ifgr_name));
+-	if (ioctl(s, SIOCGIFGMEMB, (caddr_t)&ifgr) == -1) {
+-		close(s);
+-		return (NULL);
+-	}
+-
+-	len = ifgr.ifgr_len;
+-	if ((ifgr.ifgr_groups = calloc(1, len)) == NULL)
+-		err(1, "calloc");
+-	if (ioctl(s, SIOCGIFGMEMB, (caddr_t)&ifgr) == -1)
+-		err(1, "SIOCGIFGMEMB");
+-
+-	for (ifg = ifgr.ifgr_groups; ifg && len >= sizeof(struct ifg_req);
+-	    ifg++) {
+-		len -= sizeof(struct ifg_req);
+-		if ((n = ifa_lookup(ifg->ifgrq_member, flags)) == NULL)
+-			continue;
+-		if (h == NULL)
+-			h = n;
+-		else {
+-			h->tail->next = n;
+-			h->tail = n->tail;
+-		}
+-	}
+-	free(ifgr.ifgr_groups);
+-	close(s);
+-
+-	return (h);
++	(void)ifa_name;
++	(void)flags;
++	return (NULL);
+ }
+ 
+ struct node_host *
+diff --git a/sbin/pfctl/pfctl_parser.h b/sbin/pfctl/pfctl_parser.h
+--- a/sbin/pfctl/pfctl_parser.h
++++ b/sbin/pfctl/pfctl_parser.h
+@@ -307,10 +307,10 @@
+ 	u_int8_t code;
+ };
+ 
+-const struct icmptypeent *geticmptypebynumber(u_int8_t, u_int8_t);
+-const struct icmptypeent *geticmptypebyname(char *, u_int8_t);
+-const struct icmpcodeent *geticmpcodebynumber(u_int8_t, u_int8_t, u_int8_t);
+-const struct icmpcodeent *geticmpcodebyname(u_long, char *, u_int8_t);
++const struct icmptypeent *geticmptypebynumber(u_int8_t, sa_family_t);
++const struct icmptypeent *geticmptypebyname(char *, sa_family_t);
++const struct icmpcodeent *geticmpcodebynumber(u_int8_t, u_int8_t, sa_family_t);
++const struct icmpcodeent *geticmpcodebyname(u_long, char *, sa_family_t);
+ 
+ int			  string_to_loglevel(const char *);
+ const char		 *loglevel_to_string(int);
