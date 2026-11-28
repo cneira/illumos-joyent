@@ -34,7 +34,8 @@ for name in hfsc fq_codel; do
 done
 ln -s "$common/compat/sys/syslimits.h" "$output/include/sys/syslimits.h"
 
-"$bison" -y -d -o "$output/parse.c" "$stage/sbin/pfctl/parse.y"
+"$bison" -y -d -Wno-other -o "$output/parse.c" \
+    "$stage/sbin/pfctl/parse.y"
 
 includes=(
     -I "$output/include"
@@ -44,7 +45,8 @@ includes=(
     -I "$stage/sbin/pfctl"
 )
 flags=(-m64 -std=gnu99 \
-    "${PF_IMPLICIT_DECL_FLAG:--Werror=implicit-function-declaration}")
+    "${PF_IMPLICIT_DECL_FLAG:--Werror=implicit-function-declaration}" \
+    "${PF_PACKED_MEMBER_FLAG:--Wno-address-of-packed-member}")
 upstream_flags=()
 if [[ -n ${PF_UPSTREAM_SHADOW_FLAG:-} ]]; then
     upstream_flags+=("$PF_UPSTREAM_SHADOW_FLAG")

@@ -33,6 +33,7 @@ $(PROG): build.sh $(PF_COMMON)/pf_user_compat.c \
 	@chmod +x .pf-cc
 	PF_CC="./.pf-cc" PF_PROTO_INCLUDE="$(PF_PROTO_INCLUDE)" \
 	    PF_IMPLICIT_DECL_FLAG="-_gcc=-Werror=implicit-function-declaration" \
+	    PF_PACKED_MEMBER_FLAG="-_gcc=-Wno-address-of-packed-member" \
 	    PF_UPSTREAM_SHADOW_FLAG="-_smatch=off" \
 	    PF_PYTHON="$(PF_PYTHON)" PF_BISON="$(PF_BISON)" \
 	    ./build.sh .pf-build
