@@ -74,7 +74,12 @@ done
 "$cc" -m64 -std=gnu99 "${includes[@]}" \
     -c "$common/pf_user_compat.c" \
     -o "$output/obj/pf_user_compat.o"
-"$cc" -m64 -std=gnu99 "$output"/obj/*.o \
-    -lm -lsocket -lnsl -lmd -lresolv \
-    -o "$output/pfctl"
+# The linker records its output name in the ELF symbol table.  Use a
+# relative name so Nix builds do not retain their temporary build path.
+(
+    cd "$output"
+    "$cc" -m64 -std=gnu99 obj/*.o \
+        -lm -lsocket -lnsl -lmd -lresolv \
+        -o pfctl
+)
 echo "built $output/pfctl"
