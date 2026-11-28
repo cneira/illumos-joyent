@@ -9,6 +9,10 @@ PF_PYTHON = python3
 PF_BISON = bison
 PF_OSFP = ../../contrib/openbsd-pf/src/etc/pf.os
 ROOTPFOS = $(ROOTETC)/pf.os
+PF_CONF_MAN = ../../contrib/openbsd-pf/src/share/man/man5/pf.conf.5
+PFCTL_MAN = ../../contrib/openbsd-pf/src/sbin/pfctl/pfctl.8
+ROOTPF_CONF_MAN = $(ROOT)/usr/share/man/man5/pf.conf.5
+ROOTPFCTL_MAN = $(ROOT)/usr/share/man/man8/pfctl.8
 PF_PATCHES = $(PF_COMMON)/patches/001-pf-ioctl-encoding.patch \
     $(PF_COMMON)/patches/002-pfctl-socket-and-fingerprint.patch \
     $(PF_COMMON)/patches/003-pfctl-parser-illumos-headers.patch \
@@ -47,7 +51,17 @@ $(ROOTPFOS): $(PF_OSFP)
 
 $(ROOTPFOS) := FILEMODE = 0444
 
-install: all $(ROOTUSRSBINPROG) $(ROOTPFOS)
+$(ROOT)/usr/share/man/man5 $(ROOT)/usr/share/man/man8:
+	$(INS.dir)
+
+$(ROOTPF_CONF_MAN): $(PF_CONF_MAN) $(ROOT)/usr/share/man/man5
+	$(INS) -s -m 0444 -f $(@D) $(PF_CONF_MAN)
+
+$(ROOTPFCTL_MAN): $(PFCTL_MAN) $(ROOT)/usr/share/man/man8
+	$(INS) -s -m 0444 -f $(@D) $(PFCTL_MAN)
+
+install: all $(ROOTUSRSBINPROG) $(ROOTPFOS) $(ROOTPF_CONF_MAN) \
+    $(ROOTPFCTL_MAN)
 
 clean:
 	$(RM) -r .pf-build
