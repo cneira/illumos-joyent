@@ -25,7 +25,9 @@ $(PROG): build.sh $(PF_COMMON)/pf_user_compat.c \
     $(PF_COMMON)/pf_syslog_names.h $(PF_COMMON)/compat/sys/syslimits.h \
     $(PF_PATCHES) ../../contrib/openbsd-pf/UPSTREAM.json
 	$(RM) -r .pf-build
-	PF_CC="$(CC)" PF_PROTO_INCLUDE="$(PF_PROTO_INCLUDE)" \
+	@printf '%s\n' '#!/bin/sh' 'exec $(CC) "$$@"' > .pf-cc
+	@chmod +x .pf-cc
+	PF_CC="./.pf-cc" PF_PROTO_INCLUDE="$(PF_PROTO_INCLUDE)" \
 	    PF_PYTHON="$(PF_PYTHON)" PF_BISON="$(PF_BISON)" \
 	    ./build.sh .pf-build
 	$(CP) .pf-build/pfctl $@
@@ -41,6 +43,7 @@ install: all $(ROOTUSRSBINPROG) $(ROOTPFOS)
 
 clean:
 	$(RM) -r .pf-build
+	$(RM) .pf-cc
 
 clobber: clean
 	$(RM) $(PROG)
