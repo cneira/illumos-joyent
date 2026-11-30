@@ -1,0 +1,19 @@
+diff --git a/sys/sys/mbuf.h b/sys/sys/mbuf.h
+--- a/sys/sys/mbuf.h
++++ b/sys/sys/mbuf.h
+@@ -475,6 +475,7 @@
+ 
+ #include <sys/percpu.h>
+ 
++#ifndef PF_ILLUMOS_KERNEL
+ static inline void
+ mbstat_inc(enum mbstat_counters c)
+ {
+@@ -482,6 +483,7 @@
+ 	counters_inc(mbstat, c);
+ 	splx(s);
+ }
++#endif /* PF_ILLUMOS_KERNEL */
+ 
+ /* Packet tag routines */
+ struct m_tag *m_tag_get(int, int, int);

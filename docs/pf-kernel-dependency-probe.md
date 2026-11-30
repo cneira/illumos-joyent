@@ -87,3 +87,27 @@ identifies its PF base as OpenBSD 5.5; it does not supply an OpenBSD 8.0
 illumos-joyent kernel implementation to reuse here. This port therefore
 keeps the OpenBSD GitHub snapshot and the Joyent compatibility layer as its
 reviewable source boundary.
+
+## Update 2026-11-30: first upstream kernel object
+
+The pinned vendor set now contains 713 files after adding OpenBSD's
+`sys/pclock.h` and `sys/_lock.h`, which the PF private state header needs.
+The repeatable `check_pf_ruleset_kernel.sh` stages that tree and compiles
+OpenBSD `pf_ruleset.c` as an AMD64 illumos kernel object with `-Werror` on
+b01. The Joyent-owned patch queue skips an unused `mbuf.h` include in this
+ruleset unit and maps OpenBSD debug logging to `cmn_err`; it never edits the
+vendor bytes. A separate staged patch prevents the OpenBSD mbuf header from
+compiling its `splnet()` counter helper on illumos until the packet counter
+adapter is implemented. The compile check does not link or load a module.
+
+The Joyent-owned `pc_lock` adapter preserves OpenBSD's odd/even generation
+protocol with atomic operations. A userland test covers a consumer retry and
+two concurrent producers; the same source compiles as an AMD64 kernel object
+on b01. The kernel adapter check also still passes its pool-symbol and
+SipHash checks. This adapter is not yet linked into a PF module.
+
+The next `pf_osfp.c` compile probe reached deeper contracts and failed on
+OpenBSD's `rwlock` representation, IP/TCP option constants, and kernel
+address/length helpers. These are implementation work, not solved by
+creating `/dev/pf`. The PF driver can register the device only after its
+ioctl handler and packet engine are linked and its disabled state is inert.

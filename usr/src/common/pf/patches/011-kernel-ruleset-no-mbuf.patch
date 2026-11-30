@@ -1,0 +1,15 @@
+diff --git a/sys/net/pf_ruleset.c b/sys/net/pf_ruleset.c
+--- a/sys/net/pf_ruleset.c
++++ b/sys/net/pf_ruleset.c
+@@ -38,6 +38,11 @@
+ #include <sys/param.h>
+ #ifdef _KERNEL
+ #include <sys/systm.h>
++#ifndef PF_ILLUMOS_KERNEL
+ #include <sys/mbuf.h>
++#endif
+ #include <sys/pool.h>
++#ifdef PF_ILLUMOS_KERNEL
++#include <sys/malloc.h>
++#endif
+ #endif /* _KERNEL */

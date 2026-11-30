@@ -1,0 +1,26 @@
+diff --git a/sys/net/pfvar.h b/sys/net/pfvar.h
+--- a/sys/net/pfvar.h
++++ b/sys/net/pfvar.h
+@@ -231,6 +231,14 @@
+ #endif
+ 
+ #ifdef _KERNEL
++#ifdef PF_ILLUMOS_KERNEL
++#include <sys/cmn_err.h>
++#define DPFPRINTF(n, format, x...) \
++    do { \
++        if (pf_status.debug >= (n)) \
++            cmn_err(CE_NOTE, PF_DEBUGNAME format, ##x); \
++    } while (0)
++#else
+ #define	DPFPRINTF(n, format, x...)					\
+ 	do {								\
+ 		if (pf_status.debug >= (n)) {				\
+@@ -239,6 +247,7 @@
+ 			addlog("\n");					\
+ 		}							\
+ 	} while (0)
++#endif /* PF_ILLUMOS_KERNEL */
+ #else
+ #ifdef PFDEBUG
+ #define	DPFPRINTF(n, format, x...)					\

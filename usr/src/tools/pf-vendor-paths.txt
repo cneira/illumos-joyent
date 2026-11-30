@@ -1,8 +1,10 @@
 # OpenBSD PF files imported without local edits. Directory entries expand
 # recursively at the selected Git commit. Review this list on each update.
 sys/sys/_null.h
+sys/sys/_lock.h
 sys/sys/ioccom.h
 sys/sys/mbuf.h
+sys/sys/pclock.h
 sys/sys/percpu.h
 sys/sys/queue.h
 sys/sys/refcnt.h

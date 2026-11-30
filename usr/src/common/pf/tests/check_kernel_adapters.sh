@@ -14,11 +14,16 @@ root=$(cd "$(dirname "$0")/../../../../.." && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
-for source in pf_pool pf_malloc; do
+for source in pf_pool pf_malloc pf_pclock; do
     "$cc" -m64 -D_KERNEL -D__amd64 -ffreestanding -fno-builtin \
         -I "$proto_include" -c "$kernel/$source.c" \
         -o "$scratch/$source.o"
 done
+
+"$cc" -m64 -std=gnu99 -pthread -I "$kernel/include" \
+    "$kernel/pf_pclock.c" "$(dirname "$0")/test_pf_pclock.c" \
+    -o "$scratch/pf-pclock-vector"
+"$scratch/pf-pclock-vector"
 
 python3 "$root/usr/src/tools/pf_stage.py" --output "$scratch/stage"
 for source in crypto/siphash net/toeplitz; do
@@ -44,4 +49,4 @@ fi
 grep -q 'pf_ob_pool_init$' "$scratch/pool-symbols"
 grep -q 'pf_ob_pool_get$' "$scratch/pool-symbols"
 
-echo "PF kernel memory and hash adapters compile; pool symbols remain private"
+echo "PF kernel memory, generation lock, and hash adapters compile; pool symbols remain private"
